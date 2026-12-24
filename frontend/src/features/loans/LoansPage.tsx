@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useEventOptions } from "@/features/events/queries";
-import { useStock } from "@/features/stock/queries";
+import { STOCK_ROOM } from "@/app/labels";
+import { itemName, useStock } from "@/features/stock/queries";
 import { api, unwrap, type ItemOf } from "@/lib/api";
 import { dateInput, formatDate, isPast, orNull, parseDateInput } from "@/lib/format";
 import { useAction } from "@/lib/query";
@@ -71,7 +72,7 @@ function LoanForm({ onClose }: { onClose: () => void }) {
   }, "Prêt enregistré");
   return (
     <FormModal title="Nouveau prêt" submitLabel="Prêter" isPending={save.isPending} onClose={onClose} onSubmit={() => save.mutate(undefined, { onSuccess: onClose })}>
-      <SelectInput label="Matériel" value={itemId} onChange={setItemId} options={items.map((i) => ({ value: i.id, label: `${i.name} (${i.available} dispo)` }))} />
+      <SelectInput label="Matériel" value={itemId} onChange={setItemId} options={items.map((i) => ({ value: i.id, label: `${itemName(i)} · ${STOCK_ROOM[i.room].label} (${i.available} dispo)` }))} />
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberInput label="Quantité" value={quantity} onChange={setQuantity} min={1} max={items.find((i) => i.id === itemId)?.available} isRequired />
         <TextInput label="Retour prévu" type="date" value={dueAt} onChange={setDueAt} isRequired />

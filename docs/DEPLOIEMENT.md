@@ -10,6 +10,12 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod logs backend   # 
 
 Le domaine doit pointer vers le serveur, ports 80 et 443 ouverts. Les migrations s'appliquent au démarrage. Pour mettre à jour : `git pull`, puis la même commande `up`.
 
+Pour charger l'inventaire relevé le 24/12/2026 (`backend/src/scripts/inventory/data.ts`). La commande est relançable, les articles déjà présents sont ignorés :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend bun run stock:import
+```
+
 ## Reprendre l'ancien site (Azure + Vercel)
 
 **L'ancien déploiement n'est pas compatible avec ce code.** Le backend tournait en Node sur Azure et son workflow a été retiré. Vercel, s'il est toujours relié à `main`, publiera le nouveau front sans API derrière : débrancher le projet Vercel **avant** de pousser sur `main`.

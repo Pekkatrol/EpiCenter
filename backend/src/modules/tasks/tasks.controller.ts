@@ -1,14 +1,14 @@
 import { Elysia, t } from "elysia";
 import { authPlugin } from "#auth/auth.plugin";
 import { prisma } from "#db/prisma";
-import { DateTime, idParams, LongText, Nullable, Title } from "#lib/schemas";
+import { DateTime, idParams, LongText, Nullable, OneOf, Title } from "#lib/schemas";
 import { audit } from "#modules/audit/audit.service";
 
 const TaskBody = t.Object({
   title: Title,
   description: Nullable(LongText),
-  status: t.Optional(t.UnionEnum(["TODO", "DOING", "DONE"])),
-  priority: t.Optional(t.UnionEnum(["LOW", "NORMAL", "HIGH"])),
+  status: t.Optional(OneOf(["TODO", "DOING", "DONE"])),
+  priority: t.Optional(OneOf(["LOW", "NORMAL", "HIGH"])),
   dueAt: Nullable(DateTime),
   assigneeId: Nullable(t.String()),
   eventId: Nullable(t.String()),

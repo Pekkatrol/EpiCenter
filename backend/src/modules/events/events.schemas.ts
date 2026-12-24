@@ -1,5 +1,5 @@
 import { t, type Static } from "elysia";
-import { DateTime, LongText, NonNegativeInt, Nullable, PositiveInt, ShortText, Title, Url } from "#lib/schemas";
+import { DateTime, LongText, NonNegativeInt, Nullable, OneOf, PositiveInt, ShortText, Title, Url } from "#lib/schemas";
 
 export const EventBody = t.Object({
   title: Title,
@@ -9,7 +9,7 @@ export const EventBody = t.Object({
   location: Nullable(ShortText),
   category: Nullable(ShortText),
   imageUrl: Nullable(Url),
-  status: t.Optional(t.UnionEnum(["DRAFT", "PUBLISHED", "CANCELLED"])),
+  status: t.Optional(OneOf(["DRAFT", "PUBLISHED", "CANCELLED"])),
   registrationOpen: t.Optional(t.Boolean()),
   capacity: Nullable(PositiveInt),
   budgetCents: Nullable(NonNegativeInt),

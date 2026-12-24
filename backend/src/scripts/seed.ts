@@ -2,6 +2,7 @@
 import { nameFromEmail } from "#auth/activation.service";
 import { env } from "#config/env";
 import { prisma } from "#db/prisma";
+import { importInventory } from "./inventory/import.ts";
 
 const DEV_PASSWORD = "epicenter-dev";
 
@@ -68,23 +69,7 @@ await prisma.event.create({
 });
 await prisma.shift.create({ data: { title: "Permanence au local", startsAt: at(2, 12), endsAt: at(2, 14), slots: 2, location: "Local BDE" } });
 
-const items = [
-  { name: "Canettes de cola", category: "Boissons", location: "Frigo", unit: "canette", quantity: 18, minQuantity: 48 },
-  { name: "Bouteilles d'eau", category: "Boissons", location: "Étagère A", unit: "bouteille", quantity: 60, minQuantity: 24 },
-  { name: "Paquets de chips", category: "Snacks", location: "Étagère A", unit: "paquet", quantity: 14, minQuantity: 10, expiresAt: at(10) },
-  { name: "Gobelets réutilisables", category: "Vaisselle", location: "Étagère B", unit: "gobelet", quantity: 120, minQuantity: 80 },
-  { name: "Multiprise", category: "Électrique", location: "Bac 1", unit: "pièce", quantity: 6, minQuantity: 4, kind: "EQUIPMENT" as const },
-  { name: "Enceinte Bluetooth", category: "Son", location: "Armoire", unit: "pièce", quantity: 2, minQuantity: 1, kind: "EQUIPMENT" as const },
-];
-for (const item of items) {
-  await prisma.stockItem.create({
-    data: { ...item, movements: { create: { type: "IN", delta: item.quantity, quantityAfter: item.quantity, reason: "Stock initial", userId: admin.id } } },
-  });
-}
-const speaker = await prisma.stockItem.findFirstOrThrow({ where: { name: "Enceinte Bluetooth" } });
-await prisma.loan.create({
-  data: { itemId: speaker.id, quantity: 1, borrowerName: "Asso Musique (exemple)", dueAt: at(-2), createdById },
-});
+await importInventory(admin.id);
 
 await prisma.post.create({
   data: {

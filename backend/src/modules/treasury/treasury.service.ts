@@ -1,17 +1,17 @@
 import { t, type Static } from "elysia";
 import type { CurrentUser } from "#auth/session";
 import { prisma } from "#db/prisma";
-import { DateTime, Nullable, PositiveInt, ShortText, Title, Url } from "#lib/schemas";
+import { DateTime, Nullable, OneOf, PositiveInt, ShortText, Title, Url } from "#lib/schemas";
 import { audit } from "#modules/audit/audit.service";
 
 export const TransactionBody = t.Object({
-  type: t.UnionEnum(["INCOME", "EXPENSE"]),
+  type: OneOf(["INCOME", "EXPENSE"]),
   label: Title,
   amountCents: PositiveInt,
   category: Title,
   occurredAt: DateTime,
   advancedBy: Nullable(ShortText),
-  reimbursement: t.UnionEnum(["NONE", "PENDING", "DONE"]),
+  reimbursement: OneOf(["NONE", "PENDING", "DONE"]),
   receiptUrl: Nullable(Url),
   eventId: Nullable(t.String()),
 });

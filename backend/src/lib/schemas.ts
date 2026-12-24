@@ -14,3 +14,9 @@ export const Url = t.String({ pattern: "^(https?://|/(?!/)).+", maxLength: 2000 
 export const PositiveInt = t.Integer({ minimum: 1, maximum: 1_000_000_000 });
 export const NonNegativeInt = t.Integer({ minimum: 0, maximum: 1_000_000_000 });
 export const DateTime = t.Date();
+/**
+ * Liste de valeurs admises. À utiliser à la place de t.UnionEnum, qui remplace une valeur
+ * absente par la première de la liste : un PATCH partiel écraserait alors le champ.
+ */
+export const OneOf = <const T extends string>(values: readonly T[]) =>
+  t.Unsafe<T>(t.Union(values.map((value) => t.Literal(value))));

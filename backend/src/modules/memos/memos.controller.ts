@@ -1,14 +1,14 @@
 import { Elysia, t } from "elysia";
 import { authPlugin } from "#auth/auth.plugin";
 import { prisma } from "#db/prisma";
-import { DateTime, idParams, LongText, Title } from "#lib/schemas";
+import { DateTime, idParams, LongText, OneOf, Title } from "#lib/schemas";
 import { audit } from "#modules/audit/audit.service";
 
 const MemoBody = t.Object({
   title: Title,
   meetingDate: DateTime,
   content: LongText,
-  visibility: t.UnionEnum(["PUBLIC", "INTERNAL"]),
+  visibility: OneOf(["PUBLIC", "INTERNAL"]),
 });
 
 export const memosController = new Elysia({ prefix: "/memos", tags: ["Comptes-rendus"] })

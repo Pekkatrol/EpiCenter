@@ -2,7 +2,7 @@ import { Elysia, t } from "elysia";
 import { prisma } from "#db/prisma";
 import { clientIp } from "#lib/client-ip";
 import { createRateLimiter } from "#lib/rate-limit";
-import { Email, idParams, Title } from "#lib/schemas";
+import { Email, idParams, OneOf, Title } from "#lib/schemas";
 import { publicService } from "./public.service.ts";
 
 // Large pour le campus : tout Epitech sort par la même IP.
@@ -32,7 +32,7 @@ export const publicController = new Elysia({ prefix: "/public", tags: ["Site pub
     },
     {
       body: t.Object({
-        kind: t.UnionEnum(["CONTACT", "SUGGESTION"]),
+        kind: OneOf(["CONTACT", "SUGGESTION"]),
         name: Title,
         email: t.Optional(Email),
         subject: Title,

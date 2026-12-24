@@ -6,7 +6,7 @@ import { EVENT_STATUS } from "@/app/labels";
 import { ShiftList } from "@/features/shifts/ShiftList";
 import { TaskList } from "@/features/tasks/TaskList";
 import { api, unwrap } from "@/lib/api";
-import { dateTimeInput, formatMoney, formatRange, parseDateInput } from "@/lib/format";
+import { dateTimeInput, formatMoney, formatRange, formatUnits, parseDateInput } from "@/lib/format";
 import { useAction } from "@/lib/query";
 import { CsvLink } from "@/ui/buttons";
 import { TextInput } from "@/ui/fields";
@@ -132,8 +132,8 @@ function Logistics({ event }: { event: EventDetail }) {
     <Panel title="Stock utilisé" icon={Package}>
       {event.movements.length + event.loans.length === 0 ? <Empty>Aucune sortie de stock ni prêt lié à cet événement.</Empty> : (
         <ul className="flex flex-col gap-2">
-          {event.movements.map((m) => <Row key={m.id}><span className="flex-1">{m.item.name}</span><span className="text-muted">{-m.delta} {m.item.unit}</span></Row>)}
-          {event.loans.map((l) => <Row key={l.id}><span className="flex-1">{l.item.name} prêté à {l.borrowerName}</span><span className="text-muted">{l.returnedAt ? "rendu" : `${l.quantity} ${l.item.unit}`}</span></Row>)}
+          {event.movements.map((m) => <Row key={m.id}><span className="flex-1">{m.item.name}</span><span className="text-muted">{formatUnits(-m.delta, m.item.unit)}</span></Row>)}
+          {event.loans.map((l) => <Row key={l.id}><span className="flex-1">{l.item.name} prêté à {l.borrowerName}</span><span className="text-muted">{l.returnedAt ? "rendu" : formatUnits(l.quantity, l.item.unit)}</span></Row>)}
         </ul>
       )}
       <Link to="/admin/stock" className="mt-4 inline-block text-sm text-brand-text hover:underline">Sortir du stock</Link>

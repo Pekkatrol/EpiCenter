@@ -3,7 +3,7 @@ import { ArrowRight, CalendarClock, CalendarDays, ClipboardCheck, HandHelping, L
 import { Link } from "react-router-dom";
 import { api, unwrap } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatDateTime, formatDay, formatLongDate, formatMoney, isPast, weekNumber } from "@/lib/format";
+import { formatDate, formatDateTime, formatDay, formatLongDate, formatMoney, formatUnits, isExpired, isPast, weekNumber } from "@/lib/format";
 import { LinkButton } from "@/ui/buttons";
 import { Empty, Hero, HeroStat, PageHeader, Panel, QueryView, Row } from "@/ui/layout";
 
@@ -23,7 +23,7 @@ export default function DashboardPage() {
       <Hero tag="EpiCenter" title={`${greeting()}, ${user?.name.split(" ")[0]}`} subtitle={formatLongDate(new Date())}>
         <div className="mt-6 flex flex-wrap gap-2">
           <LinkButton to="/admin/posts" variant="white"><Megaphone size={16} /> Publier une annonce</LinkButton>
-          <LinkButton to="/admin/stock/inventaire" variant="white"><ClipboardCheck size={16} /> Faire l'inventaire</LinkButton>
+          <LinkButton to="/admin/stock/comptage" variant="white"><ClipboardCheck size={16} /> Compter le stock</LinkButton>
         </div>
         {query.data && (
           <div className="mt-8 grid gap-0.5 sm:grid-cols-2 xl:grid-cols-4">
@@ -66,11 +66,11 @@ function Panels({ data }: { data: Dashboard }) {
           </ul>
         )}
       </Panel>
-      <Panel title="Stock à surveiller" icon={PackageX} tone="danger" actions={<More to="/admin/stock" label="Tout le stock" />}>
+      <Panel title="Stock à surveiller" icon={PackageX} tone="danger" actions={<More to="/admin/stock" label="Tout l'inventaire" />}>
         {data.lowStock.length + data.expiringStock.length === 0 ? <Empty>Le stock est bon.</Empty> : (
           <ul className={list}>
-            {data.lowStock.map((i) => <Row key={i.id}><span className="flex-1">{i.name}</span><span><b className="text-danger">{i.quantity}</b> <span className="text-muted">/ {i.minQuantity} {i.unit}</span></span></Row>)}
-            {data.expiringStock.map((i) => <Row key={`exp-${i.id}`}><span className="flex-1">{i.name}</span><span className="text-danger">{i.expiresAt && `${isPast(i.expiresAt) ? "périmé le" : "périme le"} ${formatDate(i.expiresAt)}`}</span></Row>)}
+            {data.lowStock.map((i) => <Row key={i.id}><span className="flex-1">{i.name}</span><span><b className="text-danger">{i.quantity}</b> <span className="text-muted">/ {formatUnits(i.minQuantity, i.unit)}</span></span></Row>)}
+            {data.expiringStock.map((i) => <Row key={`exp-${i.id}`}><span className="flex-1">{i.name}</span><span className="text-danger">{i.expiresAt && `${isExpired(i.expiresAt) ? "périmé le" : "périme le"} ${formatDate(i.expiresAt)}`}</span></Row>)}
           </ul>
         )}
       </Panel>

@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { authPlugin } from "#auth/auth.plugin";
 import { prisma } from "#db/prisma";
-import { idParams, LongText, Nullable } from "#lib/schemas";
+import { idParams, LongText, Nullable, OneOf } from "#lib/schemas";
 import { audit } from "#modules/audit/audit.service";
 
 export const messagesController = new Elysia({ prefix: "/messages", tags: ["Messages"] })
@@ -10,7 +10,7 @@ export const messagesController = new Elysia({ prefix: "/messages", tags: ["Mess
   .patch("/:id", ({ params, body }) => prisma.message.update({ where: { id: params.id }, data: body }), {
     can: "messages:write",
     params: idParams,
-    body: t.Partial(t.Object({ status: t.UnionEnum(["NEW", "IN_PROGRESS", "DONE"]), internalNote: Nullable(LongText) })),
+    body: t.Partial(t.Object({ status: OneOf(["NEW", "IN_PROGRESS", "DONE"]), internalNote: Nullable(LongText) })),
   })
   .delete(
     "/:id",

@@ -1,9 +1,9 @@
 import { Elysia, t } from "elysia";
 import { authPlugin } from "#auth/auth.plugin";
-import { Email, idParams, Nullable, ShortText } from "#lib/schemas";
+import { Email, idParams, Nullable, OneOf, ShortText } from "#lib/schemas";
 import { whitelistService } from "./whitelist.service.ts";
 
-const Role = t.UnionEnum(["ADMIN", "TREASURER", "MEMBER"]);
+const Role = OneOf(["ADMIN", "TREASURER", "MEMBER"]);
 
 export const whitelistController = new Elysia({ prefix: "/whitelist", tags: ["Whitelist"] })
   .use(authPlugin)

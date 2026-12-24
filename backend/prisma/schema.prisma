@@ -186,8 +186,15 @@ model Message {
 // ─── Logistique : stock & prêts ──────────────────────────────────────────────
 
 enum StockKind {
-  CONSUMABLE
+  FOOD
   EQUIPMENT
+  DECORATION
+}
+
+/// Les pièces où le BDE stocke ses affaires.
+enum StockRoom {
+  LOCAL_BDE
+  LOCAL_4EME
 }
 
 enum MovementType {
@@ -200,13 +207,23 @@ enum MovementType {
 model StockItem {
   id          String           @id @default(cuid())
   name        String
-  kind        StockKind        @default(CONSUMABLE)
+  brand       String?
+  room        StockRoom        @default(LOCAL_BDE)
+  kind        StockKind        @default(FOOD)
   category    String           @default("Divers")
+  /// Rangement dans la pièce : étagère, frigo…
   location    String?
+  /// Au singulier : « paquet », « boîte ».
   unit        String           @default("unité")
   /// Ne jamais modifier directement : passer par un StockMovement (stock.service).
   quantity    Int              @default(0)
   minQuantity Int              @default(0)
+  /// Total à l'unité, tous paquets confondus : 45 sachets dans 1 boîte. Null = non compté.
+  pieceCount  Int?
+  pieceUnit   String?
+  /// Combien de `quantity` sont entamés. Null = non renseigné.
+  openedCount Int?
+  purchasedAt DateTime?
   expiresAt   DateTime?
   note        String?
   archivedAt  DateTime?
@@ -238,6 +255,9 @@ model StockMovement {
 /// Un inventaire physique du local : ce qui était attendu, ce qui a été compté.
 model StockCount {
   id        String           @id @default(cuid())
+  room      StockRoom        @default(LOCAL_BDE)
+  /// Null : tous les types ont été comptés ensemble.
+  kind      StockKind?
   note      String?
   userId    String
   user      User             @relation(fields: [userId], references: [id])

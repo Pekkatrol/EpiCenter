@@ -48,6 +48,10 @@ Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger
 
 **Rafraîchissement.** Après une écriture, `useAction` invalide tout le cache, volontairement : les modules sont liés, et seules les données affichées sont rechargées.
 
+**Ajouter un local ou un type d'article.** Une valeur dans l'enum `StockRoom` ou `StockKind` du schéma (avec sa migration), dans `stock.schemas.ts` et `stock.controller.ts`, et son libellé dans `frontend/src/app/labels.ts`. Onglets et filtres suivent ; un type demande aussi son icône dans `StockPage.tsx`.
+
+**`OneOf` plutôt que `t.UnionEnum`.** Celui d'Elysia remplace une valeur absente par la première de la liste, ce qui écraserait des champs lors d'une modification partielle.
+
 ## Limites connues
 
 - Le limiteur de tentatives est en mémoire : prévu pour une seule instance du backend.

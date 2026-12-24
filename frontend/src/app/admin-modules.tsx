@@ -33,7 +33,7 @@ export const ADMIN_MODULES: { section: string | null; modules: AdminModule[] }[]
   {
     section: "Logistique",
     modules: [
-      { path: "stock", label: "Stock", icon: Package, permission: "stock:read", page: lazy(() => import("@/features/stock/StockPage")), children: [{ path: "inventaire", page: lazy(() => import("@/features/stock/StockCountPage")) }] },
+      { path: "stock", label: "Inventaire", icon: Package, permission: "stock:read", page: lazy(() => import("@/features/stock/StockPage")), children: [{ path: "comptage", page: lazy(() => import("@/features/stock/StockCountPage")) }] },
       { path: "prets", label: "Prêts", icon: HandHelping, permission: "loans:read", page: lazy(() => import("@/features/loans/LoansPage")) },
       { path: "tresorerie", label: "Trésorerie", icon: Wallet, permission: "treasury:read", page: lazy(() => import("@/features/treasury/TreasuryPage")) },
     ],

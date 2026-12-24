@@ -1,5 +1,5 @@
 import type { Tx } from "#db/prisma";
-import { conflict, notFound } from "#lib/errors";
+import { badRequest, conflict, notFound } from "#lib/errors";
 import type { MovementType, StockItem } from "#prisma";
 
 /** Verrouille l'article jusqu'à la fin de la transaction : pas de double sortie simultanée. */
@@ -21,12 +21,30 @@ export async function assertAvailable(tx: Tx, item: StockItem, quantity: number)
   if (quantity > available) throw conflict(`Stock insuffisant : ${available} ${item.unit} disponible(s) pour « ${item.name} »`);
 }
 
+type Details = { pieceCount?: number | null; openedCount?: number | null };
+
+/**
+ * Accorde « ouverts » et « à l'unité » avec une quantité : une valeur saisie doit être
+ * cohérente, une valeur déjà connue est ramenée à ce qui reste.
+ */
+export function reconcileDetails(current: Details, input: Details, quantity: number) {
+  if (input.openedCount != null && input.openedCount > quantity) {
+    throw badRequest(`${input.openedCount} ouvert(s) pour ${quantity} en stock : impossible`);
+  }
+  const openedCount = input.openedCount !== undefined ? input.openedCount : (current.openedCount ?? null);
+  const pieceCount = input.pieceCount !== undefined ? input.pieceCount : (current.pieceCount ?? null);
+  return {
+    openedCount: openedCount === null ? null : Math.min(openedCount, quantity),
+    pieceCount: pieceCount === null || quantity > 0 ? pieceCount : 0,
+  };
+}
+
 type Movement = { type: MovementType; delta: number; userId: string; reason?: string | null; eventId?: string | null };
 
 /** Seul point d'écriture de StockItem.quantity. L'article doit avoir été verrouillé. */
-export async function recordMovement(tx: Tx, item: StockItem, movement: Movement) {
+export async function recordMovement(tx: Tx, item: StockItem, movement: Movement, details: Details = {}) {
   const quantityAfter = item.quantity + movement.delta;
   if (quantityAfter < 0) throw conflict(`Le stock de « ${item.name} » deviendrait négatif`);
-  await tx.stockItem.update({ where: { id: item.id }, data: { quantity: quantityAfter } });
+  await tx.stockItem.update({ where: { id: item.id }, data: { quantity: quantityAfter, ...reconcileDetails(item, details, quantityAfter) } });
   return tx.stockMovement.create({ data: { ...movement, itemId: item.id, quantityAfter } });
 }

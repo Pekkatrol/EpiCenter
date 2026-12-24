@@ -2,15 +2,15 @@ import type { CurrentUser } from "#auth/session";
 import { prisma } from "#db/prisma";
 import { badRequest, conflict, notFound } from "#lib/errors";
 import { audit } from "#modules/audit/audit.service";
-import type { CountInput, MovementInput, StockItemInput, StockItemPatchInput } from "./stock.schemas.ts";
-import { assertAvailable, loanedQuantity, lockItem, recordMovement } from "./stock.ledger.ts";
+import type { CountInput, MovementInput, StockFilterInput, StockItemInput, StockItemPatchInput } from "./stock.schemas.ts";
+import { assertAvailable, loanedQuantity, lockItem, reconcileDetails, recordMovement } from "./stock.ledger.ts";
 
 export const stockService = {
-  async list({ archived = false }: { archived?: boolean } = {}) {
+  async list({ archived = false, ...filter }: StockFilterInput & { archived?: boolean } = {}) {
     const [items, loans] = await Promise.all([
       prisma.stockItem.findMany({
-        where: { archivedAt: archived ? { not: null } : null },
-        orderBy: [{ category: "asc" }, { name: "asc" }],
+        where: { ...filter, archivedAt: archived ? { not: null } : null },
+        orderBy: [{ name: "asc" }, { brand: "asc" }],
       }),
       prisma.loan.groupBy({ by: ["itemId"], where: { returnedAt: null }, _sum: { quantity: true } }),
     ]);
@@ -31,8 +31,9 @@ export const stockService = {
   },
 
   async create({ initialQuantity, ...data }: StockItemInput, user: CurrentUser) {
+    const details = reconcileDetails({}, data, initialQuantity);
     return prisma.$transaction(async (tx) => {
-      const item = await tx.stockItem.create({ data });
+      const item = await tx.stockItem.create({ data: { ...data, ...details } });
       if (initialQuantity > 0) {
         await recordMovement(tx, item, { type: "IN", delta: initialQuantity, userId: user.id, reason: "Stock initial" });
       }
@@ -46,7 +47,7 @@ export const stockService = {
       const current = await lockItem(tx, id);
       if (archived && (await loanedQuantity(tx, id)) > 0) throw conflict("Impossible d'archiver : des prêts sont en cours");
       const archivedAt = archived === undefined ? undefined : archived ? (current.archivedAt ?? new Date()) : null;
-      const item = await tx.stockItem.update({ where: { id }, data: { ...data, archivedAt } });
+      const item = await tx.stockItem.update({ where: { id }, data: { ...data, ...reconcileDetails(current, data, current.quantity), archivedAt } });
       await audit(user, { action: "update", entity: "stock", entityId: id, summary: `A modifié l'article « ${item.name} »` }, tx);
       return item;
     });
@@ -63,7 +64,7 @@ export const stockService = {
         reason: input.reason,
         eventId: input.eventId,
         userId: user.id,
-      });
+      }, input);
     });
   },
 
@@ -83,15 +84,18 @@ export const stockService = {
    * prêts en cours. `expected` est la valeur affichée au moment du comptage : si le stock
    * a bougé entre-temps, on refuse plutôt que d'écraser le mouvement d'un autre membre.
    */
-  async submitCount({ note, lines }: CountInput, user: CurrentUser) {
+  async submitCount({ room, kind, note, lines }: CountInput, user: CurrentUser) {
     if (new Set(lines.map((l) => l.itemId)).size !== lines.length) throw badRequest("Un article est compté deux fois");
     return prisma.$transaction(
       async (tx) => {
-        const count = await tx.stockCount.create({ data: { note, userId: user.id } });
+        const count = await tx.stockCount.create({ data: { room, kind, note, userId: user.id } });
         let adjusted = 0;
         // Ordre de verrouillage stable pour éviter un interblocage entre deux inventaires.
         for (const line of lines.toSorted((a, b) => a.itemId.localeCompare(b.itemId))) {
           const item = await lockItem(tx, line.itemId);
+          if (item.room !== room || (kind && item.kind !== kind)) {
+            throw conflict(`« ${item.name} » a été déplacé hors de cet inventaire. Recharge la page.`);
+          }
           const available = item.quantity - (await loanedQuantity(tx, item.id));
           if (available !== line.expected) {
             throw conflict(`« ${item.name} » a changé pendant l'inventaire (${line.expected} → ${available}). Recompte-le.`);
@@ -102,7 +106,9 @@ export const stockService = {
           const delta = line.counted - available;
           if (delta !== 0) {
             adjusted += 1;
-            await recordMovement(tx, item, { type: "COUNT", delta, userId: user.id, reason: note || "Inventaire" });
+            await recordMovement(tx, item, { type: "COUNT", delta, userId: user.id, reason: note || "Inventaire" }, line);
+          } else {
+            await tx.stockItem.update({ where: { id: item.id }, data: reconcileDetails(item, line, item.quantity) });
           }
         }
         await audit(

@@ -37,7 +37,12 @@ export const parseDateInput = (value: string) => new Date(value.includes("T") ? 
 
 export const plural = (count: number, singular: string, pluralForm = `${singular}s`) =>
   `${count} ${count > 1 ? pluralForm : singular}`;
+/** « 3 paquets », « 2 packs », « 1 boîte ». L'unité est enregistrée au singulier. */
+export const formatUnits = (count: number, unit: string) => plural(count, unit, /[sxz]$/i.test(unit) ? unit : `${unit}s`);
 export const orNull = (text: string) => text.trim() || null;
+
+/** Une date de péremption reste valable jusqu'au soir. */
+export const isExpired = (date: Date) => dateInput(date) < dateInput(new Date());
 
 export const isPast = (date: Date) => date.getTime() < Date.now();
 

@@ -2,7 +2,7 @@ import { t, type Static } from "elysia";
 import type { CurrentUser } from "#auth/session";
 import { prisma } from "#db/prisma";
 import { notFound } from "#lib/errors";
-import { DateTime, LongText, Nullable, Title, Url } from "#lib/schemas";
+import { DateTime, LongText, Nullable, OneOf, Title, Url } from "#lib/schemas";
 import { audit } from "#modules/audit/audit.service";
 
 export const PostBody = t.Object({
@@ -10,7 +10,7 @@ export const PostBody = t.Object({
   content: LongText,
   imageUrl: Nullable(Url),
   linkUrl: Nullable(Url),
-  status: t.UnionEnum(["DRAFT", "PUBLISHED"]),
+  status: OneOf(["DRAFT", "PUBLISHED"]),
   pinned: t.Optional(t.Boolean()),
   /** Date future = publication programmée. Absente à la publication = maintenant. */
   publishedAt: Nullable(DateTime),

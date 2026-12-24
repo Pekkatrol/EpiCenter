@@ -15,6 +15,7 @@
     "db:deploy": "bunx --bun prisma migrate deploy",
     "db:seed": "bun src/scripts/seed.ts",
     "db:studio": "bunx --bun prisma studio",
+    "stock:import": "bun src/scripts/import-stock.ts",
     "auth:invite": "bun src/scripts/invite.ts"
   },
   "dependencies": {

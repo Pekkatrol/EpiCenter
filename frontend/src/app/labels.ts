@@ -27,9 +27,14 @@ export const ROLES: Labels<"ADMIN" | "TREASURER" | "MEMBER"> = {
   TREASURER: { label: "Trésorerie", color: "warning" },
   MEMBER: { label: "Membre", color: "success" },
 };
-export const STOCK_KIND: Labels<"CONSUMABLE" | "EQUIPMENT"> = {
-  CONSUMABLE: { label: "Consommable", color: "default" },
+export const STOCK_ROOM: Labels<"LOCAL_BDE" | "LOCAL_4EME"> = {
+  LOCAL_BDE: { label: "Local BDE", color: "accent" },
+  LOCAL_4EME: { label: "Local 4ème", color: "accent" },
+};
+export const STOCK_KIND: Labels<"FOOD" | "EQUIPMENT" | "DECORATION"> = {
+  FOOD: { label: "Nourriture", color: "success" },
   EQUIPMENT: { label: "Matériel", color: "accent" },
+  DECORATION: { label: "Décoration", color: "warning" },
 };
 export const MOVEMENT_TYPE: Labels<"IN" | "OUT" | "LOSS" | "COUNT"> = {
   IN: { label: "Entrée", color: "success" },
