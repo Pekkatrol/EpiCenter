@@ -1,0 +1,42 @@
+# Back office
+
+| Module | À quoi ça sert |
+|---|---|
+| **Tableau de bord** | Événements à venir, mes tâches, créneaux où il manque du monde, stock à racheter ou bientôt périmé, prêts en retard, messages non lus, solde |
+| **Événements** | Fiche avec tâches, créneaux du staff, inscrits et pointage, budget, stock utilisé. Duplication pour les soirées récurrentes. Export CSV des inscrits |
+| **Posts** | Annonce publiée en quelques secondes. Brouillon, programmation, image, épinglage, lien vers un événement |
+| **Messages** | Questions et idées envoyées depuis la page Contact, avec statut et note interne |
+| **Stock** | Articles, emplacements, seuils d'alerte, péremption, entrées/sorties/pertes, historique, liste « À racheter », export CSV |
+| **Inventaire** | Comptage du local, étagère par étagère, pensé pour le téléphone. Calcule et enregistre les écarts |
+| **Prêts** | Qui a emprunté quoi, jusqu'à quand. Le matériel prêté n'est plus disponible ; les pertes au retour sortent du stock |
+| **Trésorerie** | Recettes, dépenses, justificatifs, avances à rembourser, solde, export CSV |
+| **Tâches** | Colonnes À faire / En cours / Terminé, avec responsable, échéance et événement |
+| **Permanences** | Créneaux à tenir au local ou en événement ; chacun s'inscrit |
+| **Comptes-rendus** | Réunions, internes par défaut, publiables sur le site |
+| **Sondages** | Votes entre membres du BDE, résultats sans les noms |
+| **Membres** | Trombinoscope affiché sur le site |
+| **Whitelist** | Qui a accès, avec quel rôle |
+| **Journal** | Qui a créé, modifié ou supprimé quoi |
+
+## Rôles
+
+| | Membre | Trésorerie | Admin |
+|---|:-:|:-:|:-:|
+| Tous les modules courants | ✓ | ✓ | ✓ |
+| Voir la trésorerie | ✓ | ✓ | ✓ |
+| Saisir en trésorerie | | ✓ | ✓ |
+| Modifier le trombinoscope | | | ✓ |
+| Whitelist et journal | | | ✓ |
+
+## Bon à savoir
+
+- **La quantité d'un article ne se modifie pas à la main.** Elle change par une entrée, une sortie, une perte, un retour de prêt ou un inventaire, ce qui garde un historique fiable.
+- **Inventaire : ne pas compter le matériel prêté.** Il est rajouté automatiquement. Une ligne laissée vide n'est pas touchée. Si le stock bouge pendant le comptage, l'enregistrement est refusé et l'article à recompter est indiqué.
+- **Le comptage en cours est gardé dans le navigateur**, on peut verrouiller son téléphone.
+- **Membres ≠ Whitelist.** L'un est la vitrine, l'autre donne l'accès.
+- **Les images envoyées sont accessibles à qui a leur adresse**, justificatifs compris. L'adresse est impossible à deviner, mais évitez d'y mettre un RIB.
+- **Données personnelles** : les inscriptions contiennent nom et email. Supprimez-les quand elles ne servent plus.
+
+## Idées pour la suite
+
+Notifications Discord (stock bas, nouveau message), carte d'adhérent, rappels par email, gestion des partenaires, flux iCal des événements.

@@ -1,0 +1,54 @@
+# Développement local : bun run dev  →  http://localhost:5173
+# DB exposée sur 5436 (5432 et 5434 sont souvent pris par d'autres projets).
+name: epicenter-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: epicenter
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["127.0.0.1:5436:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d epicenter"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile, target: dev }
+    command: sh -c "bunx prisma migrate deploy && bun run db:seed && bun --hot src/server.ts"
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/epicenter
+      APP_URL: http://localhost:5173
+      TRUST_PROXY: "true"
+      UPLOADS_DIR: /data/uploads
+      AUTH_PROVIDERS: ${AUTH_PROVIDERS:-local}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+    volumes:
+      - ./backend/src:/app/backend/src
+      - ./backend/prisma/migrations:/app/backend/prisma/migrations
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    build: { context: ., dockerfile: frontend/Dockerfile, target: dev }
+    ports: ["127.0.0.1:5173:5173"]
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    volumes:
+      - ./frontend/src:/app/frontend/src
+      - ./frontend/public:/app/frontend/public
+      - ./backend/src:/app/backend/src
+    depends_on: [backend]
+
+volumes:
+  db:
+  uploads:

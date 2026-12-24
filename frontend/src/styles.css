@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+@font-face { font-family: "Anton"; src: url("./assets/fonts/Anton-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./assets/fonts/IBMPlexSans-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./assets/fonts/IBMPlexSans-Italic.ttf"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./assets/fonts/IBMPlexSans-Bold.ttf"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./assets/fonts/IBMPlexSans-BoldItalic.ttf"); font-weight: 700; font-style: italic; font-display: swap; }
+
+/* ─── Identité visuelle ──────────────────────────────────────────────────────
+   Reprise de l'Espace AER (clair) et de GCC (sombre). On règle les variables de
+   HeroUI : ses composants et nos classes Tailwind (bg-surface, text-muted…)
+   suivent ensemble. Changer la DA = changer ce bloc.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --brand: #013afb;
+  --accent: var(--brand);
+  --accent-foreground: #ffffff;
+  --radius: 0.375rem;
+  --field-border-width: 1px;
+}
+:root, .light {
+  --background: #f8f9fa;
+  --foreground: #101113;
+  --surface: #ffffff;
+  --overlay: #ffffff;
+  --muted: #61676d;
+  --border: #dee2e6;
+  --separator: #dee2e6;
+  --field-border: #ced4da;
+  --brand-text: #013afb;
+  --brand-soft: #e6ecff;
+  --topbar: var(--brand);
+  --topbar-foreground: #ffffff;
+  --nav-active: #e6ecff;
+  --nav-active-foreground: #013afb;
+  --highlight: #c2255c;
+  --dot: rgb(0 0 0 / 0.12);
+}
+.dark {
+  --background: #1f1f1f;
+  --foreground: #ffffff;
+  --surface: #242424;
+  --overlay: #2a2a2a;
+  --muted: #aaaaaa;
+  --border: #3a3a3a;
+  --separator: #3a3a3a;
+  --field-background: #1f1f1f;
+  --field-border: #3a3a3a;
+  --brand-text: #809dfd;
+  --brand-soft: #2a3152;
+  --accent-soft: var(--brand-soft);
+  --accent-soft-foreground: #a9bcff;
+  --topbar: #242424;
+  --topbar-foreground: #ffffff;
+  --nav-active: var(--brand);
+  --nav-active-foreground: #ffffff;
+  --highlight: #f783ac;
+  --dot: rgb(255 255 255 / 0.06);
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-topbar: var(--topbar);
+  --color-topbar-foreground: var(--topbar-foreground);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
+  --color-highlight: var(--highlight);
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-foreground antialiased; }
+}
+
+/* Boutons et étiquettes anguleux, comme sur les deux sites de référence. */
+@layer components {
+  .button { border-radius: 0.5rem; }
+  .chip { border-radius: 0.25rem; }
+  .modal__dialog, .alert-dialog__dialog { border-radius: 0.75rem; }
+}
+
+@utility dotted {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

@@ -1,0 +1,60 @@
+# Architecture
+
+```
+backend/
+  prisma/                 schéma et migrations
+  src/
+    server.ts             démarrage (écoute réseau)
+    app.ts                assemblage de l'API, sans écoute : utilisé par les tests et les types du front
+    config/env.ts         seul fichier qui lit les variables d'environnement
+    auth/                 sessions, permissions, fournisseurs de connexion
+    lib/                  erreurs, validation, CSV, limiteur… sans logique métier
+    modules/<nom>/        un dossier par fonctionnalité
+    scripts/              seed, invitation en ligne de commande
+  tests/                  tests d'intégration sur une vraie base
+frontend/
+  src/
+    app/admin-modules.tsx registre du back office : menu et routes en découlent
+    app/labels.ts         libellés français des statuts
+    features/<nom>/       pages et formulaires d'une fonctionnalité
+    ui/                   composants partagés, construits sur HeroUI
+    lib/                  client API, cache, dates et montants
+    styles.css            identité visuelle (couleurs, polices)
+```
+
+## Un module backend
+
+- `x.controller.ts` : routes, permission demandée, validation. Aucune logique.
+- `x.service.ts` : règles métier et accès Prisma. Les modules simples (membres, tâches, comptes-rendus) n'en ont pas : leur contrôleur suffit.
+- `x.schemas.ts` : validation, si elle est longue.
+
+Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger`), jamais son contrôleur. Il n'y a pas de couche « repository » : Prisma joue déjà ce rôle.
+
+## Choix importants
+
+**Types partagés.** Le front importe le type de l'API (Eden Treaty). Renommer un champ côté back fait échouer `bun run typecheck` côté front. Aucun modèle n'est redéclaré à la main.
+
+**Une seule origine.** Le site et l'API partagent le même domaine (Vite en dev, Caddy en production). Pas de CORS, et un cookie de session `HttpOnly` inaccessible au JavaScript. Les écritures venant d'une autre origine sont refusées.
+
+**Sessions en base plutôt que JWT.** Le rôle est relu à chaque requête : retirer quelqu'un de la whitelist le coupe immédiatement.
+
+**Stock = journal de mouvements.** `recordMovement` (`stock.ledger.ts`) est le seul endroit qui écrit une quantité, après verrouillage de l'article : deux sorties simultanées ne peuvent pas rendre le stock négatif. Même principe pour les places d'un événement ou d'un créneau.
+
+**Données publiques explicites.** `public.service.ts` énumère chaque champ exposé. Un champ ajouté au schéma reste privé tant qu'on ne l'y ajoute pas.
+
+**Montants en centimes**, en entiers, pour éviter les erreurs d'arrondi.
+
+**Erreurs.** Le code métier lève `notFound()`, `conflict()`… (`lib/errors.ts`). `http.plugin.ts` les convertit en réponse ; le reste devient « Erreur interne » et part dans les logs.
+
+**Rafraîchissement.** Après une écriture, `useAction` invalide tout le cache, volontairement : les modules sont liés, et seules les données affichées sont rechargées.
+
+## Limites connues
+
+- Le limiteur de tentatives est en mémoire : prévu pour une seule instance du backend.
+- Les images sont sur disque. Pour S3 ou autre, réécrire `media.storage.ts`. Une image remplacée n'est pas supprimée du disque.
+- Pas d'envoi d'email : les liens d'activation se copient à la main.
+- Les listes ne sont pas paginées ; à prévoir au-delà de quelques milliers de lignes.
+
+## Changer la DA
+
+Tout est dans le premier bloc de `frontend/src/styles.css`. Les couleurs y règlent à la fois HeroUI et les classes Tailwind (`bg-surface`, `text-muted`, `bg-brand`…). Ne pas écrire de couleur en dur ailleurs.
