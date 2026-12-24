@@ -10,17 +10,6 @@ function getAdminEmails(): string[] {
     .filter(Boolean);
 }
 
-export async function devLogin(req: Request, res: Response): Promise<void> {
-  const { email } = req.body;
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) {
-    res.status(404).json({ message: 'Utilisateur introuvable' });
-    return;
-  }
-  const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET as string, { expiresIn: '7d' });
-  res.json({ token, user: { id: user.id, name: user.name, role: user.role } });
-}
-
 export async function loginWithMicrosoft(req: Request, res: Response): Promise<void> {
   try {
     const { idToken } = req.body;

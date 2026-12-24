@@ -3,7 +3,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.devLogin = devLogin;
 exports.loginWithMicrosoft = loginWithMicrosoft;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const prisma_1 = __importDefault(require("../lib/prisma"));
@@ -13,16 +12,6 @@ function getAdminEmails() {
         .split(',')
         .map((e) => e.trim().toLowerCase())
         .filter(Boolean);
-}
-async function devLogin(req, res) {
-    const { email } = req.body;
-    const user = await prisma_1.default.user.findUnique({ where: { email } });
-    if (!user) {
-        res.status(404).json({ message: 'Utilisateur introuvable' });
-        return;
-    }
-    const token = jsonwebtoken_1.default.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user.id, name: user.name, role: user.role } });
 }
 async function loginWithMicrosoft(req, res) {
     try {
