@@ -9,10 +9,10 @@ export const formatLongDate = format({ weekday: "long", day: "numeric", month: "
 export const formatTime = format({ hour: "2-digit", minute: "2-digit" });
 export const formatDateTime = (date: Date) => `${formatDay(date)} · ${formatTime(date)}`;
 
-/** « sam. 3 janv. · 18:30 – 23:00 », avec le jour de fin seulement s'il change. */
+/** « sam. 3 janv. · 18:30 – 02:00 ». Le jour de fin n'apparaît qu'au-delà d'une soirée (12 h). */
 export function formatRange(start: Date, end: Date) {
-  const sameDay = start.toDateString() === end.toDateString();
-  return `${formatDateTime(start)} – ${sameDay ? formatTime(end) : formatDateTime(end)}`;
+  const isShort = start.toDateString() === end.toDateString() || end.getTime() - start.getTime() < 12 * 3_600_000;
+  return `${formatDateTime(start)} – ${isShort ? formatTime(end) : formatDateTime(end)}`;
 }
 
 const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });

@@ -1,13 +1,13 @@
+import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { api, unwrap } from "@/lib/api";
 import { formatRange, isPast } from "@/lib/format";
 import { useAction } from "@/lib/query";
 import { SubmitButton } from "@/ui/buttons";
 import { TextInput } from "@/ui/fields";
 import { QueryView } from "@/ui/layout";
-import { Tile } from "./bento/Tile";
-import { Waves } from "./bento/Waves";
+import { eventStatus } from "./event-status";
 import { usePublicEvent, type PublicEvent } from "./queries";
 
 export default function PublicEventPage() {
@@ -15,33 +15,24 @@ export default function PublicEventPage() {
   return (
     <QueryView query={usePublicEvent(id)}>
       {(event) => (
-        <div className="bento">
-          <div className="bento__split bento--fill">
-            <div className="bento__col">
-            <EventBanner event={event} />
-            <Tile as="div" className="tile--auto gap-4 text-lg" order={1}>
-              {event.imageUrl && <img src={event.imageUrl} alt="" className="max-h-[80dvh] w-full rounded-lg object-contain" />}
-              <p className="font-bold">{formatRange(event.startsAt, event.endsAt)}{event.location && ` · ${event.location}`}</p>
-              <p className="max-w-prose whitespace-pre-line">{event.description}</p>
-            </Tile>
-            </div>
+        <article className="page page--even">
+          <div className="page__body">
+            <Link to="/evenements" className="inline-flex items-center gap-2 text-muted hover:text-brand-text"><ArrowLeft size={18} aria-hidden /> Tous les événements</Link>
+            <h1 className="page__title mt-6">{event.title}</h1>
+            <p className="mt-2 font-bold">{[eventStatus(event).countdown, event.category].filter(Boolean).join(" · ")}</p>
+            <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-border py-6 text-lg sm:grid-cols-2">
+              <div><dt className="text-sm text-muted">Quand</dt><dd>{formatRange(event.startsAt, event.endsAt)}</dd></div>
+              {event.location && <div><dt className="text-sm text-muted">Où</dt><dd>{event.location}</dd></div>}
+            </dl>
+            <p className="mt-8 max-w-prose text-lg whitespace-pre-line">{event.description}</p>
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            {event.imageUrl && <img src={event.imageUrl} alt="" className="max-h-[80dvh] w-full rounded-2xl object-contain" />}
             <Registration event={event} />
           </div>
-        </div>
+        </article>
       )}
     </QueryView>
-  );
-}
-
-function EventBanner({ event }: { event: PublicEvent }) {
-  return (
-    <Tile as="div" tone="pink" className="tile--lead">
-      <Waves />
-      <div className="tile__foot">
-        {event.category && <span className="pill">{event.category}</span>}
-        <h1 className="tile__title tile__title--xl mt-2">{event.title}</h1>
-      </div>
-    </Tile>
   );
 }
 
@@ -49,7 +40,7 @@ function Registration({ event }: { event: PublicEvent }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const register = useAction(() => unwrap(api.public.events({ id: event.id }).register.post({ name, email })));
-  const left = event.capacity === null ? null : event.capacity - event._count.registrations;
+  const { left } = eventStatus(event);
 
   const closedReason =
     event.status === "CANCELLED" ? "Cet événement est annulé."
@@ -60,7 +51,7 @@ function Registration({ event }: { event: PublicEvent }) {
   let content;
   if (register.isSuccess) content = <p role="status">C'est noté, à bientôt !</p>;
   else if (closedReason) content = <p className="text-sm text-muted">{closedReason}</p>;
-  else if (left !== null && left <= 0) content = <p className="text-sm text-muted">C'est complet.</p>;
+  else if (left === 0) content = <p className="text-sm text-muted">C'est complet.</p>;
   else
     content = (
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (!register.isPending) register.mutate(undefined); }}>
@@ -72,9 +63,9 @@ function Registration({ event }: { event: PublicEvent }) {
       </form>
     );
   return (
-    <Tile className="tile--auto" order={2}>
-      <h2 className="tile__title tile__title--md mb-4">Inscription</h2>
+    <section className="panel">
+      <h2 className="page__subtitle mb-4">Inscription</h2>
       {content}
-    </Tile>
+    </section>
   );
 }

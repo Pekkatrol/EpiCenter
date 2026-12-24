@@ -1,7 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { Suspense, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { useAuth } from "@/lib/auth";
 import { Loading } from "@/ui/layout";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 
@@ -13,10 +12,9 @@ const LINKS = [
 ];
 
 export function PublicLayout() {
-  const { user } = useAuth();
   const [isOpen, setOpen] = useState(false);
   return (
-    <div className="dotted flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 bg-topbar text-topbar-foreground">
         <div className="flex h-(--header-height) items-center gap-2 px-4 sm:px-6">
           <Link to="/" className="mr-6 font-display text-2xl">EpiCenter</Link>
@@ -27,7 +25,6 @@ export function PublicLayout() {
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
-            <Link to="/admin" className="rounded-lg border border-current/40 px-3 py-1.5 text-sm hover:bg-white/15">{user ? "Back office" : "Espace BDE"}</Link>
             <button type="button" aria-label="Menu" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className="cursor-pointer rounded-lg p-2 hover:bg-white/15 md:hidden">{isOpen ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
         </div>

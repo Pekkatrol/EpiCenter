@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Waves } from "./Waves";
 
 export type TileTone = "blue" | "pink" | "ink" | "paper" | "photo";
 
@@ -30,16 +29,5 @@ export function Tile({ tone = "paper", as: Tag = "section", className = "", imag
         ? <a className="tile__link" href={to} aria-label={linkLabel} />
         : <Link className="tile__link" to={to} aria-label={linkLabel} />)}
     </Tag>
-  );
-}
-
-/** Tuile-titre bleue des pages intérieures. */
-export function TitleTile({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <Tile tone="blue" as="div" className="tile--lead">
-      <Waves />
-      <h1 className="tile__title tile__title--page tile__foot">{title}</h1>
-      {children && <div className="tile__meta mt-2 max-w-2xl">{children}</div>}
-    </Tile>
   );
 }

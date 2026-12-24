@@ -59,9 +59,11 @@ Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger
 - Pas d'envoi d'email : les liens d'activation se copient à la main.
 - Les listes ne sont pas paginées ; à prévoir au-delà de quelques milliers de lignes.
 
-## Le bento du site public
+## Le site public
 
-- `frontend/src/styles/bento.css` : toute la mise en page. Les tuiles sont en flex, donc une tuile absente laisse sa place aux autres. Les textes se dimensionnent sur leur tuile (unités `cqi`/`cqb`).
+- L'accueil est un bento, les autres pages partagent un gabarit sobre : `PublicPage` et `styles/page.css` (titre à gauche, contenu à droite).
+- Aucun lien public ne mène au back office : l'adresse est `/admin`.
+- `frontend/src/styles/bento.css` : la mise en page de l'accueil. Les tuiles sont en flex, donc une tuile absente laisse sa place aux autres. Les textes se dimensionnent sur leur tuile (unités `cqi`/`cqb`).
 - `features/public/bento/` : `Tile` (brique de base : couleur, image, lien), `EventTile`, `PostTile`, et `Waves`, l'onde de pixels, coupée hors de l'écran et figée si la personne a réduit les animations.
 - Sur l'accueil, la grande tuile image va à la première annonce illustrée. Au-delà de deux annonces ou d'un événement, la suite s'affiche sous le premier écran.
 
