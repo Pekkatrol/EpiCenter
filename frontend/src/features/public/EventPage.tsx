@@ -5,7 +5,9 @@ import { formatRange, isPast } from "@/lib/format";
 import { useAction } from "@/lib/query";
 import { SubmitButton } from "@/ui/buttons";
 import { TextInput } from "@/ui/fields";
-import { PageHeader, Panel, QueryView } from "@/ui/layout";
+import { QueryView } from "@/ui/layout";
+import { Tile } from "./bento/Tile";
+import { Waves } from "./bento/Waves";
 import { usePublicEvent, type PublicEvent } from "./queries";
 
 export default function PublicEventPage() {
@@ -13,19 +15,33 @@ export default function PublicEventPage() {
   return (
     <QueryView query={usePublicEvent(id)}>
       {(event) => (
-        <>
-          <PageHeader eyebrow={event.category ?? "événement"} title={event.title} />
-          <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-            <div className="flex flex-col gap-4">
-              {event.imageUrl && <img src={event.imageUrl} alt="" className="w-full rounded-lg border border-border object-cover" />}
+        <div className="bento">
+          <div className="bento__split bento--fill">
+            <div className="bento__col">
+            <EventBanner event={event} />
+            <Tile as="div" className="tile--auto gap-4 text-lg" order={1}>
+              {event.imageUrl && <img src={event.imageUrl} alt="" className="max-h-[80dvh] w-full rounded-lg object-contain" />}
               <p className="font-bold">{formatRange(event.startsAt, event.endsAt)}{event.location && ` · ${event.location}`}</p>
-              <p className="whitespace-pre-line">{event.description}</p>
+              <p className="max-w-prose whitespace-pre-line">{event.description}</p>
+            </Tile>
             </div>
             <Registration event={event} />
           </div>
-        </>
+        </div>
       )}
     </QueryView>
+  );
+}
+
+function EventBanner({ event }: { event: PublicEvent }) {
+  return (
+    <Tile as="div" tone="pink" className="tile--lead">
+      <Waves />
+      <div className="tile__foot">
+        {event.category && <span className="pill">{event.category}</span>}
+        <h1 className="tile__title tile__title--xl mt-2">{event.title}</h1>
+      </div>
+    </Tile>
   );
 }
 
@@ -48,12 +64,17 @@ function Registration({ event }: { event: PublicEvent }) {
   else
     content = (
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (!register.isPending) register.mutate(undefined); }}>
-        {left !== null && <p className="text-sm text-muted">{left} place(s) restante(s)</p>}
+        {left !== null && <p className="text-sm text-muted">{left > 1 ? `${left} places restantes` : "Dernière place"}</p>}
         <TextInput label="Prénom et nom" autoComplete="name" value={name} onChange={setName} isRequired />
         <TextInput label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} isRequired />
         <SubmitButton isPending={register.isPending}>Je m'inscris</SubmitButton>
         <p className="text-xs text-muted">Ton nom et ton email ne servent qu'à organiser cet événement, seul le BDE les voit.</p>
       </form>
     );
-  return <Panel title="Inscription">{content}</Panel>;
+  return (
+    <Tile className="tile--auto" order={2}>
+      <h2 className="tile__title tile__title--md mb-4">Inscription</h2>
+      {content}
+    </Tile>
+  );
 }

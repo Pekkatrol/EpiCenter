@@ -59,6 +59,12 @@ Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger
 - Pas d'envoi d'email : les liens d'activation se copient à la main.
 - Les listes ne sont pas paginées ; à prévoir au-delà de quelques milliers de lignes.
 
+## Le bento du site public
+
+- `frontend/src/styles/bento.css` : toute la mise en page. Les tuiles sont en flex, donc une tuile absente laisse sa place aux autres. Les textes se dimensionnent sur leur tuile (unités `cqi`/`cqb`).
+- `features/public/bento/` : `Tile` (brique de base : couleur, image, lien), `EventTile`, `PostTile`, et `Waves`, l'onde de pixels, coupée hors de l'écran et figée si la personne a réduit les animations.
+- Sur l'accueil, la grande tuile image va à la première annonce illustrée. Au-delà de deux annonces ou d'un événement, la suite s'affiche sous le premier écran.
+
 ## Changer la DA
 
 Tout est dans le premier bloc de `frontend/src/styles.css`. Les couleurs y règlent à la fois HeroUI et les classes Tailwind (`bg-surface`, `text-muted`, `bg-brand`…). Ne pas écrire de couleur en dur ailleurs.
