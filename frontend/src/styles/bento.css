@@ -1,0 +1,142 @@
+/* ─── Bento de l'accueil ─────────────────────────────────────────────────────
+   Un .bento remplit l'écran. Ses colonnes et rangées sont des flex : une tuile
+   absente (pas d'annonce, pas d'événement) laisse sa place aux autres, sans trou.
+   Les textes se dimensionnent sur leur tuile (cqi/cqb), pas sur la fenêtre.
+   ──────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .bento {
+    --gap: clamp(0.5rem, 0.35rem + 0.5vw, 1rem);
+    --pad: clamp(1.1rem, 0.7rem + 1vw, 2.25rem);
+    --tile-radius: clamp(0.9rem, 0.7rem + 0.5vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: var(--gap);
+  }
+  .bento__col, .bento__row { display: flex; gap: var(--gap); min-width: 0; }
+  .bento__col { flex-direction: column; }
+
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--pad);
+    overflow: hidden;
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg, var(--surface));
+    color: var(--tile-ink, var(--foreground));
+    container-type: size;
+    animation: tile-in 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .tile--blue { --tile-bg: var(--brand); --tile-ink: #fff; }
+  .tile--pink { --tile-bg: #c2255c; --tile-ink: #fff; }
+  .tile--ink { --tile-bg: var(--foreground); --tile-ink: var(--background); }
+  .tile--photo { --tile-bg: #101113; --tile-ink: #fff; }
+  .tile--paper { box-shadow: inset 0 0 0 1px var(--border); }
+
+  .tile:has(> .tile__link:focus-visible) { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+  .tile__link { position: absolute; inset: 0; z-index: 3; cursor: pointer; outline: none; }
+
+  .tile__media { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: scale 0.9s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .tile:has(> .tile__link:hover) .tile__media { scale: 1.05; }
+  .tile__scrim, .tile__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(10 11 14 / 0.92), rgb(10 11 14 / 0.68) 42%, rgb(10 11 14 / 0.12) 85%); }
+
+  .tile__arrow {
+    position: absolute;
+    top: calc(var(--pad) * 0.7);
+    right: calc(var(--pad) * 0.7);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tile-ink, var(--foreground));
+    color: var(--tile-bg, var(--surface));
+    transition: rotate 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .tile:has(> .tile__link:hover) .tile__arrow { rotate: 45deg; }
+
+  .tile__title { font-family: var(--font-display); line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
+  .tile__title--lg { font-size: clamp(1.5rem, min(8cqi, 13cqb), 3.75rem); }
+  .tile__title--md { font-size: clamp(1.35rem, min(9cqi, 15cqb), 2.5rem); }
+  .tile__meta { font-size: clamp(0.875rem, 0.8rem + 0.25vw, 1.125rem); }
+  .tile__foot { margin-top: auto; }
+
+  .pill { display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content; padding: 0.3rem 0.8rem; border-radius: 99px; background: var(--tile-ink, var(--foreground)); color: var(--tile-bg, var(--surface)); font-size: 0.875rem; font-weight: 700; }
+  .cta { display: inline-flex; align-items: center; gap: 0.6rem; width: fit-content; min-height: 3rem; padding: 0 1.5rem; border-radius: 99px; background: #fff; color: #101113; font-weight: 700; transition: translate 0.2s, background-color 0.2s; }
+  .cta:hover { translate: 0 -2px; }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* Accueil */
+  .hero__title {
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, min(23cqi, 24cqb), 24rem);
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    text-transform: uppercase;
+    margin-block: -0.1em;
+  }
+  .hero__title span { display: block; white-space: nowrap; }
+  .hero__aside { display: flex; flex-direction: column; gap: 1.25rem; margin-top: auto; padding-top: 1.5rem; max-width: 25rem; }
+  /* Tuile en largeur : le titre prend toute la hauteur, le reste se loge à droite de sa dernière ligne. */
+  @container (aspect-ratio > 5 / 4) {
+    .hero__title { font-size: min(29.5cqb, 21cqi); }
+    .hero__aside { position: absolute; right: var(--pad); bottom: var(--pad); width: 36cqi; padding: 0; }
+  }
+  @container (aspect-ratio > 5 / 4) and (width < 44rem) {
+    .hero__aside p { display: none; }
+    .hero__aside { width: auto; }
+  }
+  .waves { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+
+  /* Le quantième du prochain événement, démesuré et rogné par la tuile. */
+  .event__day { position: absolute; right: 0.02em; bottom: -0.2em; z-index: -1; font-family: var(--font-display); font-size: min(100cqb, 58cqi); line-height: 1; letter-spacing: -0.03em; color: rgb(255 255 255 / 0.2); pointer-events: none; }
+  /* Tuile en hauteur : le chiffre monte occuper le vide au-dessus du texte. */
+  @container (aspect-ratio < 9 / 10) { .event__day { top: 0.02em; bottom: auto; right: 0.04em; font-size: min(70cqb, 135cqi); } }
+  .gauge { height: 0.5rem; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / 0.28); }
+  .gauge > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+
+  .portraits { position: absolute; inset: 0; z-index: -1; display: flex; }
+  .portraits > * { flex: 1 1 0; width: 0; height: 100%; border-radius: 0; object-fit: cover; transition: flex-grow 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
+
+  .bento > .tile { min-height: 17rem; }
+  .bento__col > .tile, .bento__row > .tile { min-height: 17rem; }
+  .bento__col > .hero { min-height: 34rem; }
+  .bento__col > .event { min-height: 25rem; }
+
+  @media (width >= 64rem) {
+    .bento--screen { flex-direction: row; height: calc(100dvh - var(--header-height)); min-height: 42rem; }
+    .bento--screen .bento__col:first-child { flex: 7 1 0; }
+    .bento--screen .bento__col:last-child { flex: 5 1 0; }
+    .bento--screen .tile, .bento--screen .bento__row { min-height: 0; }
+    .bento--screen .hero { flex: 2 1 0; }
+    .bento--screen .bento__row { flex: 1 1 0; }
+    .bento--screen .tile--grow { flex-grow: 1.5; }
+  }
+  /* Sous 1024 px, une seule colonne : l'événement et l'annonce passent avant le reste. */
+  @media (width < 64rem) {
+    .bento--screen .bento__col { display: contents; }
+    .bento--screen .bento__col:last-child > .tile { order: 1; flex: none; height: 25rem; }
+    .bento__flow > .tile { height: 25rem; }
+    .bento--screen .bento__row { order: 2; }
+  }
+  @media (width < 40rem) {
+    .bento__row { flex-wrap: wrap; }
+    .bento__row > .tile { flex-basis: 40%; }
+    .bento__row > .tile--grow { flex-basis: 100%; order: -1; }
+  }
+
+  /* Suite de l'accueil : les tuiles s'élargissent pour finir chaque rangée. */
+  .bento__flow { display: flex; flex-wrap: wrap; gap: var(--gap); }
+  .bento__flow > .tile { flex: 1 1 21rem; min-height: 25rem; }
+
+  @keyframes tile-in { from { opacity: 0; translate: 0 1.5rem; scale: 0.97; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tile { animation: none; }
+    .tile *, .cta { transition: none !important; }
+  }
+}

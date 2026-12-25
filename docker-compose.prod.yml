@@ -1,0 +1,58 @@
+# Production : docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Seul « web » est exposé ; la base et l'API restent sur le réseau interne.
+name: epicenter
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-epicenter}
+      POSTGRES_USER: ${POSTGRES_USER:-epicenter}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile, target: prod }
+    environment:
+      # Mot de passe hexadécimal (openssl rand -hex 32) : rien à échapper dans l'URL.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-epicenter}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-epicenter}
+      APP_URL: ${APP_URL:-https://${DOMAIN:?à définir}}
+      TRUST_PROXY: "true"
+      UPLOADS_DIR: /data/uploads
+      ROOT_ADMIN_EMAIL: ${ROOT_ADMIN_EMAIL:-aryan.bhotey@epitech.eu}
+      AUTH_PROVIDERS: ${AUTH_PROVIDERS:-local}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+    volumes: ["uploads:/data/uploads"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile, target: prod }
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN}}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@localhost}
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes: ["caddy:/data"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:
+  uploads:
+  caddy:

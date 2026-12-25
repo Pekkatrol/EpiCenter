@@ -1,0 +1,62 @@
+/* ─── Pages intérieures du site public ───────────────────────────────────────
+   Un titre à gauche, qui reste en vue, et le contenu à droite, à taille humaine.
+   Le bento reste réservé à l'accueil (bento.css).
+   ──────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .page {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: start;
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 1rem + 3.5vw, 5rem) clamp(1.25rem, 0.5rem + 3vw, 4rem);
+  }
+  .page__title { font-family: var(--font-display); font-size: clamp(3rem, 1.7rem + 3.3vw, 5.25rem); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; color: var(--brand-text); }
+  .page__lead { margin-top: 1rem; max-width: 26rem; font-size: 1.125rem; line-height: 1.55; }
+  .page__subtitle { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.2; }
+  .page__body { min-width: 0; }
+  @media (width >= 64rem) {
+    .page { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .page--even { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .page:not(.page--even) .page__head { position: sticky; top: calc(var(--header-height) + 3rem); }
+  }
+
+  .panel { border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); padding: clamp(1.25rem, 0.8rem + 1.5vw, 2.25rem); }
+
+  /* Agenda : une ligne par événement, la date en repère. */
+  .agenda { border-top: 2px solid var(--foreground); }
+  .agenda__row {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    padding: 1.5rem clamp(0rem, 1vw, 1rem);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .agenda__day { display: block; font-family: var(--font-display); font-size: 4rem; line-height: 1.1; color: var(--highlight); }
+  .agenda__month { display: block; font-weight: 700; }
+  .agenda__title { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.5rem); line-height: 1.18; text-wrap: balance; overflow-wrap: anywhere; }
+  .agenda__meta { display: block; margin-top: 0.25rem; }
+  .agenda__row:not(:hover) .agenda__meta { color: var(--muted); }
+  .agenda__image { width: clamp(8rem, 14vw, 13rem); aspect-ratio: 4 / 3; border-radius: 0.75rem; object-fit: cover; }
+  .agenda__row:hover { background: var(--brand); color: #fff; }
+  .agenda__row:hover .agenda__day { color: #fff; }
+  .agenda__row:focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+  .agenda--past .agenda__day { font-size: 2.5rem; color: inherit; }
+  .agenda--past .agenda__title { font-size: 1.5rem; }
+  .agenda--past .agenda__row { padding-block: 1rem; }
+  @media (width < 40rem) {
+    .agenda__row { grid-template-columns: 4rem minmax(0, 1fr); align-items: start; }
+    .agenda__day { font-size: 3rem; }
+    .agenda__image, .agenda__arrow { display: none; }
+  }
+
+  /* Équipe : la photo d'abord, sans filtre, le texte dessous. */
+  .team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: clamp(2rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem); }
+  .team__photo { width: 100%; aspect-ratio: 4 / 5; object-position: 50% 30%; }
+  @media (width < 40rem) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  @media (prefers-reduced-motion: reduce) { .agenda__row { transition: none; } }
+}

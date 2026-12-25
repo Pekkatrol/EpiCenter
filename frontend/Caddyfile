@@ -1,0 +1,40 @@
+{
+	email {$ACME_EMAIL:admin@localhost}
+}
+
+{$SITE_ADDRESS:":80"} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /api/* {
+		# Seules les factures dépassent 10 Mo (20 Mo par PDF, vérifiés par l'API).
+		@invoices path /api/invoices
+		request_body @invoices {
+			max_size 25MB
+		}
+		@others not path /api/invoices
+		request_body @others {
+			max_size 10MB
+		}
+		reverse_proxy backend:3000 {
+			# Écrase toute valeur envoyée par le client : l'API s'en sert pour limiter les abus.
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
