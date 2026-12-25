@@ -27,10 +27,11 @@ const MEMBER = [
   "messages:read",
   "messages:write",
   "treasury:read",
+  "invoices:read",
   "media:write",
 ] as const;
 
-const TREASURER = [...MEMBER, "treasury:write"] as const;
+const TREASURER = [...MEMBER, "treasury:write", "invoices:write"] as const;
 
 const ADMIN = [...TREASURER, "members:write", "whitelist:manage", "audit:read"] as const;
 

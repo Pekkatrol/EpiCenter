@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { auditController } from "#modules/audit/audit.controller";
 import { dashboardController } from "#modules/dashboard/dashboard.controller";
 import { eventsController } from "#modules/events/events.controller";
+import { invoicesController } from "#modules/invoices/invoices.controller";
 import { loansController } from "#modules/loans/loans.controller";
 import { mediaController } from "#modules/media/media.controller";
 import { membersController } from "#modules/members/members.controller";
@@ -32,6 +33,7 @@ export const modules = new Elysia({ name: "modules" })
   .use(pollsController)
   .use(messagesController)
   .use(treasuryController)
+  .use(invoicesController)
   .use(mediaController)
   .use(usersController)
   .use(whitelistController)

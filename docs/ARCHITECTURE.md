@@ -42,6 +42,8 @@ Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger
 
 **Données publiques explicites.** `public.service.ts` énumère chaque champ exposé. Un champ ajouté au schéma reste privé tant qu'on ne l'y ajoute pas.
 
+**Factures privées.** Les PDF sont dans `uploads/invoices/`, hors de portée de la route publique des images, et servis par `/api/invoices/:id/file` après contrôle du rôle. Les changements de l'arborescence passent par un verrou : deux déplacements simultanés ne peuvent pas former de boucle.
+
 **Montants en centimes**, en entiers, pour éviter les erreurs d'arrondi.
 
 **Erreurs.** Le code métier lève `notFound()`, `conflict()`… (`lib/errors.ts`). `http.plugin.ts` les convertit en réponse ; le reste devient « Erreur interne » et part dans les logs.
@@ -55,7 +57,7 @@ Un module peut appeler le service d'un autre (les prêts utilisent `stock.ledger
 ## Limites connues
 
 - Le limiteur de tentatives est en mémoire : prévu pour une seule instance du backend.
-- Les images sont sur disque. Pour S3 ou autre, réécrire `media.storage.ts`. Une image remplacée n'est pas supprimée du disque.
+- Images et factures sont sur disque. Pour S3 ou autre, réécrire `lib/storage.ts`. Une image remplacée n'est pas supprimée du disque.
 - Pas d'envoi d'email : les liens d'activation se copient à la main.
 - Les listes ne sont pas paginées ; à prévoir au-delà de quelques milliers de lignes.
 

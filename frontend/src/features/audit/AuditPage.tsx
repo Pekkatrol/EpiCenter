@@ -7,7 +7,7 @@ import { DataTable, PageHeader, QueryView } from "@/ui/layout";
 
 const ENTITIES = [
   { value: "whitelist", label: "Whitelist" }, { value: "event", label: "Événements" }, { value: "post", label: "Posts" }, { value: "stock", label: "Stock" },
-  { value: "loan", label: "Prêts" }, { value: "treasury", label: "Trésorerie" }, { value: "member", label: "Membres" }, { value: "memo", label: "Comptes-rendus" },
+  { value: "loan", label: "Prêts" }, { value: "treasury", label: "Trésorerie" }, { value: "invoice", label: "Factures" }, { value: "member", label: "Membres" }, { value: "memo", label: "Comptes-rendus" },
   { value: "task", label: "Tâches" }, { value: "shift", label: "Créneaux" }, { value: "poll", label: "Sondages" }, { value: "message", label: "Messages" },
 ];
 

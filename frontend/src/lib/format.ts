@@ -39,7 +39,13 @@ export const plural = (count: number, singular: string, pluralForm = `${singular
   `${count} ${count > 1 ? pluralForm : singular}`;
 /** « 3 paquets », « 2 packs », « 1 boîte ». L'unité est enregistrée au singulier. */
 export const formatUnits = (count: number, unit: string) => plural(count, unit, /[sxz]$/i.test(unit) ? unit : `${unit}s`);
+/** Pour chercher sans tenir compte des accents ni des majuscules. */
+export const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 export const orNull = (text: string) => text.trim() || null;
+
+const megabytes = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+export const formatSize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} Ko` : `${megabytes.format(bytes / 1e6)} Mo`);
 
 /** Une date de péremption reste valable jusqu'au soir. */
 export const isExpired = (date: Date) => dateInput(date) < dateInput(new Date());

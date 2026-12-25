@@ -2,6 +2,7 @@ import { Button } from "@heroui/react";
 import { Armchair, ClipboardCheck, Cookie, PartyPopper, Plus, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { STOCK_KIND } from "@/app/labels";
+import { normalize } from "@/lib/format";
 import { CsvLink, LinkButton } from "@/ui/buttons";
 import { SelectInput, TextInput } from "@/ui/fields";
 import { Empty, IconTile, PageHeader, QueryView, type Tone } from "@/ui/layout";
@@ -25,8 +26,6 @@ const KIND_STYLE: Record<Kind, { icon: LucideIcon; tone: Tone }> = {
   DECORATION: { icon: PartyPopper, tone: "warning" },
 };
 
-/** Sans accents ni majuscules : « peche » trouve « Pêche ». */
-const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const matches = (item: StockItem, search: string) =>
   normalize([item.name, item.brand, item.category, item.location, item.note].join(" ")).includes(normalize(search));
 

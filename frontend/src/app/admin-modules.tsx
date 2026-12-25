@@ -1,5 +1,5 @@
 import type { Permission } from "@epicenter/backend/permissions";
-import { CalendarClock, CalendarDays, ChartNoAxesColumn, FileText, HandHelping, Inbox, LayoutDashboard, ListChecks, Megaphone, Package, ScrollText, ShieldCheck, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarDays, ChartNoAxesColumn, FileText, HandHelping, Inbox, LayoutDashboard, ListChecks, Megaphone, Package, ReceiptText, ScrollText, ShieldCheck, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import { lazy, type ComponentType } from "react";
 
 type AdminModule = {
@@ -36,6 +36,7 @@ export const ADMIN_MODULES: { section: string | null; modules: AdminModule[] }[]
       { path: "stock", label: "Inventaire", icon: Package, permission: "stock:read", page: lazy(() => import("@/features/stock/StockPage")), children: [{ path: "comptage", page: lazy(() => import("@/features/stock/StockCountPage")) }] },
       { path: "prets", label: "Prêts", icon: HandHelping, permission: "loans:read", page: lazy(() => import("@/features/loans/LoansPage")) },
       { path: "tresorerie", label: "Trésorerie", icon: Wallet, permission: "treasury:read", page: lazy(() => import("@/features/treasury/TreasuryPage")) },
+      { path: "factures", label: "Factures", icon: ReceiptText, permission: "invoices:read", page: lazy(() => import("@/features/invoices/InvoicesPage")) },
     ],
   },
   {

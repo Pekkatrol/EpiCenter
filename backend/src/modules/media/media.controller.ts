@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Elysia, t } from "elysia";
 import { authPlugin } from "#auth/auth.plugin";
 import { badRequest, notFound } from "#lib/errors";
-import { mediaStorage } from "./media.storage.ts";
+import { storage } from "#lib/storage";
 
 const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
@@ -24,7 +24,7 @@ export const mediaController = new Elysia({ prefix: "/media", tags: ["Médias"] 
       const extension = detectImage(bytes);
       if (!extension) throw badRequest("Formats acceptés : JPEG, PNG, WebP");
       const name = `${randomUUID()}.${extension}`;
-      await mediaStorage.save(name, bytes);
+      await storage.save(name, bytes);
       return { url: `/api/media/${name}` };
     },
     { can: "media:write", body: t.Object({ file: t.File({ maxSize: "8m" }) }) },
@@ -32,7 +32,7 @@ export const mediaController = new Elysia({ prefix: "/media", tags: ["Médias"] 
   .get(
     "/:name",
     async ({ params }) => {
-      const file = mediaStorage.read(params.name);
+      const file = storage.read(params.name);
       if (!(await file.exists())) throw notFound("Image introuvable");
       return new Response(file, {
         headers: {

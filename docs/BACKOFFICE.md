@@ -10,6 +10,7 @@
 | **Comptage** | Compter un local, tout ou un seul type, depuis son téléphone. Calcule et enregistre les écarts |
 | **Prêts** | Qui a emprunté quoi, jusqu'à quand. Le matériel prêté n'est plus disponible ; les pertes au retour sortent du stock |
 | **Trésorerie** | Recettes, dépenses, justificatifs, avances à rembourser, solde, export CSV |
+| **Factures** | Rangement de PDF en dossiers et sous-dossiers, comme un drive. Nom, date et description, recherche dans tous les dossiers, glisser-déposer |
 | **Tâches** | Colonnes À faire / En cours / Terminé, avec responsable, échéance et événement |
 | **Permanences** | Créneaux à tenir au local ou en événement ; chacun s'inscrit |
 | **Comptes-rendus** | Réunions, internes par défaut, publiables sur le site |
@@ -24,6 +25,8 @@
 |---|:-:|:-:|:-:|
 | Tous les modules courants | ✓ | ✓ | ✓ |
 | Voir la trésorerie | ✓ | ✓ | ✓ |
+| Voir et télécharger les factures | ✓ | ✓ | ✓ |
+| Ajouter, ranger et supprimer des factures | | ✓ | ✓ |
 | Saisir en trésorerie | | ✓ | ✓ |
 | Modifier le trombinoscope | | | ✓ |
 | Whitelist et journal | | | ✓ |
@@ -45,6 +48,8 @@ Obligatoires : nom, local, type, quantité et unité (« 9 paquets »). Tout le 
 - **Le comptage en cours est gardé dans le navigateur**, on peut verrouiller son téléphone.
 - **Membres ≠ Whitelist.** L'un est la vitrine, l'autre donne l'accès.
 - **Les images envoyées sont accessibles à qui a leur adresse**, justificatifs compris. L'adresse est impossible à deviner, mais évitez d'y mettre un RIB.
+- **Les factures, elles, demandent d'être connecté** : partager l'adresse d'un PDF avec quelqu'un d'extérieur ne lui donne rien. PDF uniquement, 20 Mo maximum.
+- **Un dossier de factures ne se supprime que vide**, et une facture supprimée l'est définitivement.
 - **Données personnelles** : les inscriptions contiennent nom et email. Supprimez-les quand elles ne servent plus.
 
 ## Idées pour la suite

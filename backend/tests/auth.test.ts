@@ -11,7 +11,7 @@ describe("accès", () => {
   });
 
   test("toutes les routes du back office refusent un visiteur", async () => {
-    for (const path of ["dashboard", "events", "posts", "stock", "stock/export.csv", "loans", "members", "tasks", "shifts", "memos", "polls", "messages", "treasury", "treasury/export.csv", "users", "whitelist", "audit"]) {
+    for (const path of ["dashboard", "events", "posts", "stock", "stock/export.csv", "loans", "members", "tasks", "shifts", "memos", "polls", "messages", "treasury", "treasury/export.csv", "invoices", "invoices/x/file", "users", "whitelist", "audit"]) {
       expect(`${path} ${(await call(`/${path}`)).status}`).toBe(`${path} 401`);
     }
   });

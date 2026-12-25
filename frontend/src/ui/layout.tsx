@@ -1,7 +1,7 @@
 import { Spinner } from "@heroui/react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 /** Titre de page : surtitre mono rose + titre Anton, comme dans l'Espace AER. */
 export function PageHeader({ eyebrow, title, aside, children }: { eyebrow: string; title: string; aside?: string; children?: ReactNode }) {
@@ -108,7 +108,7 @@ export function QueryView<T>({ query, children }: { query: UseQueryResult<T, Err
 type Column<T> = { header: string; cell: (row: T) => ReactNode; className?: string };
 
 /** Tableau HTML simple, défilable horizontalement sur mobile. */
-export function DataTable<T extends { id: string }>({ label, rows, columns, empty }: { label: string; rows: readonly T[]; columns: readonly Column<T>[]; empty: string }) {
+export function DataTable<T extends { id: string }>({ label, rows, columns, empty, rowProps }: { label: string; rows: readonly T[]; columns: readonly Column<T>[]; empty: string; rowProps?: (row: T) => HTMLAttributes<HTMLTableRowElement> }) {
   if (rows.length === 0) return <Empty>{empty}</Empty>;
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface" tabIndex={0} role="region" aria-label={label}>
@@ -122,7 +122,7 @@ export function DataTable<T extends { id: string }>({ label, rows, columns, empt
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-border last:border-0 hover:bg-background">
+            <tr key={row.id} {...rowProps?.(row)} className="border-b border-border last:border-0 hover:bg-background">
               {columns.map((c, i) => <td key={i} className={`px-4 py-2.5 ${c.className ?? ""}`}>{c.cell(row)}</td>)}
             </tr>
           ))}
